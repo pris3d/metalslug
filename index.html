@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Metal Slug - Neo Geo NFC</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      /* Permite presionar varias teclas a la vez sin zoom ni scroll en iOS y Android */
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      background-color: #000000;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    /* Pantalla de inicio centrada con el logo de Pris 3D */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      background: radial-gradient(circle, #1f1f24 0%, #050507 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .logo-card {
+      background-color: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      max-width: 280px;
+      width: 100%;
+      border: 3px solid #f5b800; /* Toque dorado/amarillo clásico de Neo Geo */
+      transition: transform 0.1s ease;
+    }
+
+    .logo-card:active {
+      transform: scale(0.95);
+    }
+
+    .logo-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .start-text {
+      margin-top: 18px;
+      color: #f5b800;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .sub-text {
+      margin-top: 6px;
+      color: #aaaaaa;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    #game-wrapper {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #game {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pantalla de inicio: toca el logo para iniciar y desbloquear audio en iOS -->
+  <div id="start-screen">
+    <div class="logo-card" id="btn-start">
+      <img src="logo.jpg" alt="Pris3D - Toca para iniciar">
+    </div>
+    <p class="start-text">Toca el logo para jugar</p>
+    <p class="sub-text">NEO GEO ARCADE • METAL SLUG</p>
+  </div>
+
+  <!-- Contenedor donde se carga el emulador -->
+  <div id="game-wrapper">
+    <div id="game"></div>
+  </div>
+
+  <script>
+    // Evita el gesto de pellizcar para hacer zoom en iOS Safari al usar dos dedos
+    document.addEventListener('gesturestart', function (e) {
+      e.preventDefault();
+    });
+
+    document.getElementById('btn-start').addEventListener('click', function () {
+      // 1. Oculta la pantalla inicial
+      document.getElementById('start-screen').style.display = 'none';
+
+      // 2. Desbloquea el audio en Safari (iOS)
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const audioCtx = new AudioCtx();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        }
+      } catch (e) {}
+
+      // 3. Configura el emulador (EmulatorJS) para Neo Geo
+      window.EJS_player = '#game';
+      window.EJS_core = 'neogeo';
+
+      // RUTA EN LA RAÍZ: Cambia 'mslug.zip' por el nombre EXACTO de tu ROM (.zip)
+      window.EJS_gameUrl = 'mslug.zip';
+
+      // BIOS OBLIGATORIA para Neo Geo en la raíz junto a index.html
+      window.EJS_biosUrl = 'neogeo.zip';
+
+      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      window.EJS_startOnLoaded = true;
+      window.EJS_language = 'es-ES';
+      window.EJS_Buttons = {
+        playPause: true,
+        restart: true,
+        mute: true,
+        settings: false,
+        fullscreen: false,
+        saveState: true,
+        loadState: true,
+        screenRecord: false,
+        gamepad: true,
+        cheat: false,
+        volume: true,
+        quickSave: false,
+        quickLoad: false,
+        screenshot: false,
+        cacheManager: false
+      };
+
+      // 4. Carga el motor del emulador
+      const script = document.createElement('script');
+      script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      document.body.appendChild(script);
+    });
+  </script>
+
+</body>
+</html>
